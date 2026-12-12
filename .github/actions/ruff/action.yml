@@ -24,7 +24,7 @@ runs:
       uses: EED-Solutions/eed_gha_workflows/.github/actions/install_uv@1.0.0
     - name: Set up Ruff
       if: ${{ inputs.set_up_ruff == 'true' }}
-      uses: astral-sh/ruff-action@v3
+      uses: astral-sh/ruff-action@v4.1.0
     - name: Run Ruff
       shell: bash
       run: uv run ruff check --output-format=github
