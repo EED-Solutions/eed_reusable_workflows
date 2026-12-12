@@ -17,9 +17,9 @@ jobs:
       contents: read
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: EED-Solutions/eed_gha_workflows/.github/actions/checkout_code@1.0.0
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: EED-Solutions/eed_gha_workflows/.github/actions/install_uv@1.0.0
         with:
           python-version: "3.13"
           enable-cache: true
