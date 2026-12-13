@@ -9,4 +9,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Run Ruff
-        uses: EED-Solutions/eed_gha_actions/.github/actions/ruff@1.0.0
+        uses: EED-Solutions/eed_composite_actions/.github/actions/ruff@0.1.0

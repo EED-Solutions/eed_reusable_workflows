@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Run Pytests with Coverage
-        uses: EED-Solutions/eed_gha_actions/.github/actions/pytests_cov@1.0.0
+        uses: EED-Solutions/eed_composite_actions/.github/actions/pytests_cov@0.1.0
         with:
           package_name: ${{ inputs.package_name }}
           python_version: "3.13"

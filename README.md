@@ -2,7 +2,7 @@
 
 This repository contains the EED reusable GitHub workflows. The composite
 actions they use are maintained separately in
-[`eed_gha_actions`](https://github.com/EED-Solutions/eed_gha_actions).
+[`eed_composite_actions`](https://github.com/EED-Solutions/eed_composite_actions).
 
 ## Components
 
@@ -35,11 +35,11 @@ on:
 
 jobs:
   ruff:
-    uses: EED-Solutions/eed_gha_workflows/.github/workflows/callable_ruff.yml@1.0.0
+    uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_ruff.yml@1.0.0
   pytests:
-    uses: EED-Solutions/eed_gha_workflows/.github/workflows/callable_pytests.yml@1.0.0
+    uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_pytests.yml@1.0.0
   pytests-cov:
-    uses: EED-Solutions/eed_gha_workflows/.github/workflows/callable_pytests_cov.yml@1.0.0
+    uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_pytests_cov.yml@1.0.0
     with:
       package_name: my_python_package
 ```
@@ -49,8 +49,9 @@ distribution name in `pyproject.toml` separate if it uses kebab-case.
 
 Use a published stable version tag such as `1.0.0`, not `main`, for production
 consumer workflows. Each reusable workflow pins its composite action from
-`eed_gha_actions` to a separate stable version. These versions are independent:
-for example, workflow release `1.2.0` can use actions release `1.0.0`.
+`eed_composite_actions` to a separate stable version. These versions are
+independent: for example, workflow release `1.2.0` can use actions release
+`0.1.0`.
 Consumers do not need to reference or update action versions directly.
 
 Use prerelease tags such as `1.0.0-rc.1` only for integration testing. Mark
@@ -102,10 +103,10 @@ are not the repository's pull-request CI.
 2. Merge the changes to `main` after CI passes.
 3. Create an immutable workflow prerelease tag on that commit, for example
    `1.0.0-rc.1`. The callable workflows in this candidate already pin a stable
-   action version from `eed_gha_actions`.
+   action version from `eed_composite_actions`.
 4. Update the Copier-generated canary to use the candidate workflow tag and
    verify its CI. If action changes are also required, release those from
-   `eed_gha_actions` first and update the action pin in this repository.
+   `eed_composite_actions` first and update the action pin in this repository.
 5. After the candidate passes, create the stable workflow tag on the same
    commit. Do not move or reuse published tags.
 6. Update the template to use the stable workflow tag and verify it in the
@@ -113,6 +114,6 @@ are not the repository's pull-request CI.
 
 For action changes, follow the separate action-repository release process
 documented in
-[`eed_gha_actions`](https://github.com/EED-Solutions/eed_gha_actions#releasing-actions).
+[`eed_composite_actions`](https://github.com/EED-Solutions/eed_composite_actions#releasing-actions).
 The template's maintainer guide documents the complete rollout sequence:
 [eed_package_template/CONTRIBUTING.md](https://github.com/EED-Solutions/eed_package_template/blob/main/CONTRIBUTING.md).
