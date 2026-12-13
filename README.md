@@ -9,13 +9,12 @@ actions they use are maintained separately in
 - Reusable workflows live under `.github/workflows/`:
   - `callable_pytests.yml`
   - `callable_pytests_cov.yml`
-  - `callable_publish_pypi.yml`
   - `callable_ruff.yml`
 
 Generated package repositories should use these reusable workflows as their
-supported CI interface. Direct use of a composite action is possible for
-special cases, but those consumers own their runner setup, matrices, and
-action-version pins.
+supported CI interface. Publishing workflows must live in the package
+repository: PyPI Trusted Publishing requires the publish job to run directly
+from that repository's workflow, not a reusable workflow.
 
 ## Using the workflows in a consumer repository
 
@@ -61,32 +60,21 @@ Copier-generated canary repository has validated the candidate.
 
 ## Publishing a Python package
 
-Generated package repositories receive a separate `publish.yml` workflow. It
-calls `callable_publish_pypi.yml` when a GitHub Release is published:
+Use a package-local `.github/workflows/publish.yml` that builds and validates
+the release distributions, then invokes the PyPA publishing action directly.
+Grant `id-token: write` only to its publish job. The
+[`eed_package_template`](https://github.com/EED-Solutions/eed_package_template)
+generates this workflow for EED Python packages.
 
-- GitHub prereleases publish to TestPyPI.
-- Stable GitHub Releases publish to PyPI.
-- The release tag must match the version in both built distributions. Projects
-  may declare a static version or derive it from Git tags, for example with
-  Hatch-VCS. The publisher fetches Git tags before building and validates the
-  wheel and source-distribution metadata against the release tag. Supported
-  tags are stable versions such as `1.2.0` and release candidates such as
-  `1.2.0-rc.1` (published as `1.2.0rc1`).
+Configure a [Trusted Publisher](https://docs.pypi.org/trusted-publishers/adding-a-publisher/)
+for each package on PyPI and TestPyPI. If a package does not exist yet, configure
+a [pending publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
+instead. Use the package repository, workflow filename `publish.yml`, and
+matching GitHub environment (`pypi` or `testpypi`). Trusted Publishing uses
+GitHub OIDC, so no PyPI API token is needed in repository secrets.
 
-Before the first upload, configure a [Trusted Publisher](https://docs.pypi.org/trusted-publishers/adding-a-publisher/)
-for the package on each index. For a package that does not exist yet, configure
-a [pending publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/);
-the first successful upload creates the project. Use the generated repository,
-the workflow filename `publish.yml`, and the matching GitHub environment:
-`testpypi` on TestPyPI and `pypi` on PyPI. Trusted Publishing uses GitHub OIDC,
-so no PyPI API token needs to be stored as a repository secret. Configure
-both publishers if you plan to publish release candidates to TestPyPI and
-stable versions to PyPI.
-
-The reusable workflow builds the wheel and source distribution, then publishes
-those build artifacts in a separate job. Since publishing uses a reusable
-workflow, validate the OIDC publisher configuration with a canary package on
-TestPyPI before relying on production publishing.
+Existing consumers pinned to a published reusable-workflow tag can continue
+using that immutable version while they migrate to a package-local publisher.
 
 ## CI for this repository
 
