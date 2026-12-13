@@ -35,11 +35,11 @@ on:
 
 jobs:
   ruff:
-    uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_ruff.yml@1.0.0
+    uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_ruff.yml@0.3.0
   pytests:
-    uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_pytests.yml@1.0.0
+    uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_pytests.yml@0.3.0
   pytests-cov:
-    uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_pytests_cov.yml@1.0.0
+    uses: EED-Solutions/eed_reusable_workflows/.github/workflows/callable_pytests_cov.yml@0.3.0
     with:
       package_name: my_python_package
 ```
@@ -47,14 +47,14 @@ jobs:
 Replace `my_python_package` with the importable Python package name. Keep the
 distribution name in `pyproject.toml` separate if it uses kebab-case.
 
-Use a published stable version tag such as `1.0.0`, not `main`, for production
+Use a published stable version tag such as `0.3.0`, not `main`, for production
 consumer workflows. Each reusable workflow pins its composite action from
 `eed_composite_actions` to a separate stable version. These versions are
-independent: for example, workflow release `1.2.0` can use actions release
+independent: for example, workflow release `0.3.0` can use actions release
 `0.1.0`.
 Consumers do not need to reference or update action versions directly.
 
-Use prerelease tags such as `1.0.0-rc.1` only for integration testing. Mark
+Use prerelease tags such as `0.3.0-rc.1` only for integration testing. Mark
 them as prereleases on GitHub and do not recommend them for production
 consumers. Publish the stable tag on the same commit only after the
 Copier-generated canary repository has validated the candidate.
@@ -102,7 +102,7 @@ are not the repository's pull-request CI.
    depend on a release tag.
 2. Merge the changes to `main` after CI passes.
 3. Create an immutable workflow prerelease tag on that commit, for example
-   `1.0.0-rc.1`. The callable workflows in this candidate already pin a stable
+   `0.3.0-rc.1`. The callable workflows in this candidate already pin a stable
    action version from `eed_composite_actions`.
 4. Update the Copier-generated canary to use the candidate workflow tag and
    verify its CI. If action changes are also required, release those from
