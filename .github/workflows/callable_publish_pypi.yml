@@ -18,21 +18,91 @@ jobs:
     steps:
       - name: Checkout code
         uses: EED-Solutions/eed_composite_actions/.github/actions/checkout_code@0.1.0
+        with:
+          fetch-depth: 0
+          fetch-tags: true
       - name: Install uv
         uses: EED-Solutions/eed_composite_actions/.github/actions/install_uv@0.1.0
         with:
           python-version: "3.13"
           enable-cache: true
-      - name: Check release tag matches package version
-        shell: bash
-        run: |
-          package_version="$(uv version --short)"
-          if [[ "${package_version}" != "${GITHUB_REF_NAME}" ]]; then
-            echo "Release tag '${GITHUB_REF_NAME}' does not match package version '${package_version}'." >&2
-            exit 1
-          fi
       - name: Build distributions
         run: uv build --out-dir dist
+      - name: Check release tag matches package version
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import email
+          import os
+          import re
+          import tarfile
+          import zipfile
+          from pathlib import Path
+
+          release_tag = os.environ["RELEASE_TAG"]
+          match = re.fullmatch(
+              r"(?P<release>\d+\.\d+\.\d+)(?:-rc\.(?P<rc>\d+))?",
+              release_tag,
+          )
+          if match is None:
+              raise SystemExit(f"Unsupported release tag format: {release_tag}")
+
+          expected_version = match["release"]
+          if match["rc"] is not None:
+              expected_version += f"rc{match['rc']}"
+
+          wheels = list(Path("dist").glob("*.whl"))
+          source_distributions = list(Path("dist").glob("*.tar.gz"))
+          if len(wheels) != 1 or len(source_distributions) != 1:
+              raise SystemExit("Expected one wheel and one source distribution.")
+
+          with zipfile.ZipFile(wheels[0]) as wheel:
+              metadata_path = next(
+                  (
+                      name
+                      for name in wheel.namelist()
+                      if name.endswith(".dist-info/METADATA")
+                  ),
+                  None,
+              )
+              if metadata_path is None:
+                  raise SystemExit("Wheel is missing its METADATA file.")
+              wheel_version = email.message_from_bytes(
+                  wheel.read(metadata_path)
+              )["Version"]
+
+          with tarfile.open(source_distributions[0], "r:gz") as source:
+              package_info = next(
+                  (
+                      member
+                      for member in source.getmembers()
+                      if member.isfile() and member.name.endswith("/PKG-INFO")
+                  ),
+                  None,
+              )
+              if package_info is None:
+                  raise SystemExit("Source distribution is missing PKG-INFO.")
+              package_info_file = source.extractfile(package_info)
+              if package_info_file is None:
+                  raise SystemExit("Could not read PKG-INFO.")
+              with package_info_file:
+                  source_version = email.message_from_bytes(
+                      package_info_file.read()
+                  )["Version"]
+
+          if wheel_version != source_version:
+              raise SystemExit(
+                  f"Wheel version '{wheel_version}' does not match source "
+                  f"distribution version '{source_version}'."
+              )
+          if wheel_version != expected_version:
+              raise SystemExit(
+                  f"Release tag '{release_tag}' expects version "
+                  f"'{expected_version}', but built package version is "
+                  f"'{wheel_version}'."
+              )
       - name: Upload distributions
         uses: actions/upload-artifact@v4
         with:
