@@ -66,8 +66,12 @@ calls `callable_publish_pypi.yml` when a GitHub Release is published:
 
 - GitHub prereleases publish to TestPyPI.
 - Stable GitHub Releases publish to PyPI.
-- The release tag must exactly match the version in `pyproject.toml` (for
-  example, tag `1.2.0` for project version `1.2.0`).
+- The release tag must match the version in both built distributions. Projects
+  may declare a static version or derive it from Git tags, for example with
+  Hatch-VCS. The publisher fetches Git tags before building and validates the
+  wheel and source-distribution metadata against the release tag. Supported
+  tags are stable versions such as `1.2.0` and release candidates such as
+  `1.2.0-rc.1` (published as `1.2.0rc1`).
 
 Before the first upload, configure a [Trusted Publisher](https://docs.pypi.org/trusted-publishers/adding-a-publisher/)
 for the package on each index. For a package that does not exist yet, configure
